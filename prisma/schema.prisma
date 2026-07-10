@@ -1,0 +1,23 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  runtime  = "nodejs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model CrudTable {
+  userId     String   @id @default(uuid())
+  userName   String
+  userEmail  String   @unique
+  userPhNo   Int      @unique
+  userImage  String   @unique
+  userGender String
+  userState  String
+  userDob    DateTime
+}
