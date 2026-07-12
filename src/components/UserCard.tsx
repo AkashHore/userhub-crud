@@ -1,3 +1,5 @@
+import { CrudTable } from "@generated/prisma/client";
+import { format } from "date-fns";
 import {
   Calendar,
   Mail,
@@ -19,46 +21,57 @@ import {
 } from "./shadcnui/card";
 import { Separator } from "./shadcnui/separator";
 
-const UserCard = () => {
+type UserCardProps = {
+  ucData: CrudTable;
+};
+
+const UserCard = ({ ucData }: UserCardProps) => {
   return (
     <section>
       <Card className="w-sm px-4 py-6">
         <CardHeader>
-          <div className="flex gap-4">
-            <Avatar size="lg">
-              <AvatarImage src="https://github.com/shadcn.png" />
+          <div className="flex items-center justify-start gap-4">
+            <Avatar className={"size-15"}>
+              <AvatarImage src={ucData.userImage} />
             </Avatar>
-            <CardTitle className="text-center text-3xl">Akash Hore</CardTitle>
+            <CardTitle className="text-4xl">{ucData.userName}</CardTitle>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-2">
-          <span className="text-xl font-bold">Contact Information</span>
+          <div className="text-xl font-bold">Contact Information</div>
           <Separator />
-          <span className="flex gap-2 text-lg font-light">
-            <Mail /> <span>Email: akashhore94@gmail.com</span>
-          </span>
-          <span className="flex gap-2 text-lg font-light">
-            <PhoneIcon /> <span>Phone No: +918337093034</span>
-          </span>
+          <div className="flex items-center gap-2 text-lg font-light">
+            <Mail /> <span>Email: {ucData.userEmail}</span>
+          </div>
+          <div className="flex items-center gap-2 text-lg font-light">
+            <PhoneIcon /> <span>Phone No: {ucData.userPhNo}</span>
+          </div>
 
-          <span className="text-xl font-bold">Personal Details</span>
+          <div className="text-xl font-bold">Personal Details</div>
           <Separator />
-          <span className="flex gap-2 text-lg font-light">
-            <UserCircle2Icon /> <span>Gender: Male</span>
-          </span>
-          <span className="flex gap-2 text-lg font-light">
-            <Calendar /> <span>DOB: 13/03/2002</span>
-          </span>
-          <span className="flex gap-2 text-lg font-light">
-            <MapPin /> <span>State: West Bengal</span>
-          </span>
+          <div className="flex items-center gap-2 text-lg font-light">
+            <UserCircle2Icon /> <span>Gender: {ucData.userGender}</span>
+          </div>
+          <div className="flex items-center gap-2 text-lg font-light">
+            <Calendar />{" "}
+            <span>
+              DOB: {ucData.userDob ? format(ucData.userDob, "dd/MM/yyyy") : ""}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-lg font-light">
+            <MapPin /> <span>State: {ucData.userState}</span>
+          </div>
         </CardContent>
         <CardFooter className="grid grid-cols-2 gap-4">
-          <DeleteButton />
+          <DeleteButton userId={ucData.userId} />
           <Link
-            href={`/${""}`}
-            className={buttonVariants({ variant: "outline", size: "lg" })}>
+            href={`/${ucData.userId}`}
+            className={buttonVariants({
+              variant: "secondary",
+              size: "lg",
+              className: "rounded-xl",
+            })}>
             <PenLineIcon />
             Edit
           </Link>

@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from "@/components/shadcnui/card";
 import { Separator } from "@/components/shadcnui/separator";
+import prisma from "@/lib/database/dbClient";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,7 +14,17 @@ export const metadata: Metadata = {
   description: "Update page of UserHub-CRUD App",
 };
 
-const page = () => {
+type UpdatePageProps = { params: Promise<{ uId: string }> };
+
+const page = async ({ params }: UpdatePageProps) => {
+  const { uId } = await params;
+
+  const user = await prisma.crudTable.findUniqueOrThrow({
+    where: {
+      userId: uId,
+    },
+  });
+
   return (
     <section className="grid min-h-screen place-items-center pt-20 pb-10">
       <Card className="w-full max-w-md p-4">
@@ -26,7 +37,7 @@ const page = () => {
         <Separator />
 
         <CardContent>
-          <UpdateUserForm />
+          <UpdateUserForm editData={user} />
         </CardContent>
       </Card>
     </section>

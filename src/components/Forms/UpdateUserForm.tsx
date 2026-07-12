@@ -1,11 +1,15 @@
 "use client";
 
 import { formSchema, FormSchemaType } from "@/lib/zodSchema";
+import { updateUser } from "@/server/updateUser";
+import { CrudTable } from "@generated/prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { LoaderIcon, UserPenIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "react-toastify";
 import { Button } from "../shadcnui/button";
 import { Calendar } from "../shadcnui/calendar";
 import { Field, FieldError, FieldLabel } from "../shadcnui/field";
@@ -19,23 +23,30 @@ import {
   SelectValue,
 } from "../shadcnui/select";
 
-const UpdateUserForm = () => {
+type UpdateFormProps = {
+  editData: CrudTable;
+};
+
+const UpdateUserForm = ({ editData }: UpdateFormProps) => {
+  const { push } = useRouter();
+
   const [open, setOpen] = useState(false);
+
   const {
     handleSubmit,
     control,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userName: "",
-      userEmail: "",
-      userPhNo: "",
-      userImage: "",
-      userGender: "",
-      userState: "",
-      userDob: undefined,
+      userName: editData.userName,
+      userEmail: editData.userEmail,
+      userPhNo: editData.userPhNo,
+      userImage: editData.userImage,
+      userGender: editData.userGender,
+      userState: editData.userState,
+      userDob: editData.userDob,
     },
     mode: "all",
   });
@@ -43,9 +54,17 @@ const UpdateUserForm = () => {
   const updateFormHandler = async (cfData: FormSchemaType) => {
     await new Promise((r) => setTimeout(r, 1000));
 
-    console.log(cfData);
+    const { isSuccess, messege } = await updateUser(editData.userId, cfData);
 
-    reset();
+    if (isSuccess) {
+      reset();
+
+      toast.success(messege);
+
+      push("/");
+    } else {
+      toast.error(messege);
+    }
   };
 
   return (
@@ -53,6 +72,26 @@ const UpdateUserForm = () => {
       onSubmit={handleSubmit(updateFormHandler)}
       className="grid place-items-center space-y-2"
       noValidate>
+      <Controller
+        name="userImage"
+        control={control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>Profile Picture</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              className="rounded-xl"
+              aria-invalid={fieldState.invalid}
+              placeholder="Add your image link here..."
+              autoComplete="on"
+            />
+
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
       <Controller
         name="userName"
         control={control}
@@ -143,7 +182,7 @@ const UpdateUserForm = () => {
                 <SelectContent>
                   <SelectItem value="👨Male">Male</SelectItem>
                   <SelectItem value="👩Female">Female</SelectItem>
-                  <SelectItem value="Others">Prefer Not To Say</SelectItem>
+                  <SelectItem value="😊Others">Prefer Not To Say</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -218,7 +257,7 @@ const UpdateUserForm = () => {
         type="submit"
         className={"mt-4 w-full rounded-xl"}
 
-        disabled={isSubmitting}>
+        disabled={isSubmitting || !isDirty}>
         {isSubmitting ?
           <>
             <LoaderIcon className="animate-spin" /> Updating...

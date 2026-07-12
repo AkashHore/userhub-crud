@@ -1,10 +1,13 @@
 "use client";
 import { formSchema, FormSchemaType } from "@/lib/zodSchema";
+import { createUser } from "@/server/createUser";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { LoaderIcon, UserPlusIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "react-toastify";
 import { Button } from "../shadcnui/button";
 import { Calendar } from "../shadcnui/calendar";
 import { Field, FieldError, FieldLabel } from "../shadcnui/field";
@@ -19,7 +22,10 @@ import {
 } from "../shadcnui/select";
 
 const CreateUserForm = () => {
+  const { push } = useRouter();
+
   const [open, setOpen] = useState(false);
+
   const {
     handleSubmit,
     control,
@@ -42,9 +48,17 @@ const CreateUserForm = () => {
   const createFormHandler = async (cfData: FormSchemaType) => {
     await new Promise((r) => setTimeout(r, 1000));
 
-    console.log(cfData);
+    const { isSuccess, messege } = await createUser(cfData);
 
-    reset();
+    if (isSuccess) {
+      reset();
+
+      toast.success(messege);
+
+      push("/");
+    } else {
+      toast.error(messege);
+    }
   };
 
   return (
@@ -52,6 +66,26 @@ const CreateUserForm = () => {
       onSubmit={handleSubmit(createFormHandler)}
       className="grid place-items-center space-y-2"
       noValidate>
+      <Controller
+        name="userImage"
+        control={control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>Profile Picture</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              className="rounded-xl"
+              aria-invalid={fieldState.invalid}
+              placeholder="Add your image link here..."
+              autoComplete="on"
+            />
+
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
       <Controller
         name="userName"
         control={control}
@@ -142,7 +176,7 @@ const CreateUserForm = () => {
                 <SelectContent>
                   <SelectItem value="👨Male">Male</SelectItem>
                   <SelectItem value="👩Female">Female</SelectItem>
-                  <SelectItem value="Others">Prefer Not To Say</SelectItem>
+                  <SelectItem value="😊Others">Prefer Not To Say</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -166,7 +200,7 @@ const CreateUserForm = () => {
                       id="date"
                       className="justify-start rounded-xl">
                       {field.value ?
-                        format(new Date(field.value), "dd/MM/yyyy")
+                        format(field.value, "dd/MM/yyyy")
                       : "Select Your Birthdate 📆"}
                     </Button>
                   }

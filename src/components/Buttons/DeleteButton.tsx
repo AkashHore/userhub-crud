@@ -1,10 +1,17 @@
 "use client";
 
+import { deleteUser } from "@/server/deleteUser";
 import { LoaderIcon, TrashIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { Button } from "../shadcnui/button";
 
-const DeleteButton = () => {
+type DeleteButtonProps = { userId: string };
+
+const DeleteButton = ({ userId }: DeleteButtonProps) => {
+  const { refresh } = useRouter();
+
   const [loading, setLoading] = useState(false);
 
   const deleteHandler = async () => {
@@ -13,6 +20,16 @@ const DeleteButton = () => {
     await new Promise((r) => setTimeout(r, 1000));
 
     setLoading(false);
+
+    const { isSuccess, messege } = await deleteUser(userId);
+
+    if (isSuccess) {
+      toast.success(messege);
+
+      refresh();
+    } else {
+      toast.error(messege);
+    }
   };
 
   return (
@@ -20,7 +37,7 @@ const DeleteButton = () => {
       type="button"
       variant={"destructive"}
       size={"lg"}
-      className={""}
+      className={"rounded-xl"}
       disabled={loading}
       onClick={deleteHandler}>
       {loading ?

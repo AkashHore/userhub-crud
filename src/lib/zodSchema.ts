@@ -12,11 +12,11 @@ export const formSchema = z.object({
   userPhNo: z
     .string()
     .min(1, { error: "🚨Phnone Number Required🚨" })
-    .length(13, { error: "🚨Phone Number must be 10 digits after +91🚨" })
     .startsWith("+91", {
       error: "🚨Please Include Indian Telephone Code (+91)🚨",
-    }),
-  userImage: z.string(),
+    })
+    .length(13, { error: "🚨Phone Number must be 10 digits after +91🚨" }),
+  userImage: z.url().endsWith(".jpg", { error: "🚨Only JPG Format Allowed🚨" }),
   userGender: z.string().min(4, { error: "🚨Gender Required🚨" }),
   userState: z.string().max(30, { error: "🚨Maximum 30 Characters🚨" }),
   userDob: z.date({ error: "🚨Date of Birth Required🚨" }),
